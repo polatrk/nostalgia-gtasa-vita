@@ -170,7 +170,7 @@ static const struct {
   int count;
 } tabs[] = {GROUP("JOUEUR", player), GROUP("ARMES", guns), GROUP("VEHICULES", cars),
             GROUP("MONDE", world), GROUP("FUN", chaos)};
-enum { N = sizeof(tabs) / sizeof(tabs[0]), ROWS = 8 };
+enum { N = sizeof(tabs) / sizeof(tabs[0]), ROWS = 6 };
 static atomic_uint god;
 void menu_god(int mode) { atomic_store(&god, mode ? 1 : 0); }
 static atomic_uint state; // visibility, tab, row and feedback in one consistent snapshot
@@ -249,35 +249,37 @@ void menu_draw(void *fb) {
     return;
   unsigned t = (s >> 4) & 15, r = (s >> 8) & 255;
   int n = tabs[t].count, first = r >= ROWS ? r - ROWS + 1 : 0;
-  uint32_t *p = fb;
-  box(p, 24, 30, 332, 477, INK);
-  box(p, 24, 30, 332, 4, SEA);
-  label(p, title, 41, 44, WHITE, "Nostalgia");
-  label(p, small, 265, 56, PEACH, preview ? "DEMO" : "SA   /   01");
-  box(p, 24, 93, 332, 40, PANEL);
-  label(p, body, 40, 103, SEA, "<");
-  label(p, body, 67, 103, WHITE, tabs[t].name);
+  // Reserve the HUD above the panel and the vehicle/location text below it.
+  enum { WIDTH = 332, LIST = 84, STEP = 32, FOOT = LIST + ROWS * STEP + 4, HEIGHT = FOOT + 52 };
+  uint32_t *p = (uint32_t *)fb + (SCREEN_H - HEIGHT - 48) * SCREEN_W + SCREEN_W - WIDTH - 16;
+  box(p, 0, 0, WIDTH, HEIGHT, INK);
+  box(p, 0, 0, WIDTH, 3, SEA);
+  label(p, title, 13, 5, WHITE, "Nostalgia");
+  label(p, small, 239, 17, PEACH, preview ? "DEMO" : "SA   /   01");
+  box(p, 0, 44, WIDTH, 32, PANEL);
+  label(p, body, 16, 49, SEA, "<");
+  label(p, body, 43, 49, WHITE, tabs[t].name);
   char pos[20];
   snprintf(pos, sizeof pos, "%02u / %02d", r + 1, n);
-  label(p, small, 244, 106, DIM, pos);
-  label(p, body, 325, 103, SEA, ">");
+  label(p, small, 220, 52, DIM, pos);
+  label(p, body, 301, 49, SEA, ">");
   for (int k = 0; k < N; k++)
-    box(p, 37 + k * 62, 134, 58, 2, k == t ? SEA : PANEL);
+    box(p, 13 + k * 62, 76, 58, 2, k == t ? SEA : PANEL);
   for (int j = 0; j < ROWS && first + j < n; j++) {
-    int idx = first + j, y = 146 + j * 37, sel = idx == r;
+    int idx = first + j, y = LIST + j * STEP, sel = idx == r;
     if (sel)
-      box(p, 35, y, 310, 35, SEA);
-    label(p, body, 44, y + 6, sel ? INK : WHITE, tabs[t].items[idx].label);
+      box(p, 11, y, 310, STEP - 2, SEA);
+    label(p, body, 20, y + 4, sel ? INK : WHITE, tabs[t].items[idx].label);
     if (!t && !idx && !preview)
-      label(p, small, 274, y + 9, sel ? INK : SEA, atomic_load(&god) ? "ON" : "OFF");
+      label(p, small, 250, y + 7, sel ? INK : SEA, atomic_load(&god) ? "ON" : "OFF");
     else if (sel)
-      label(p, body, 319, y + 6, INK, ">");
+      label(p, body, 295, y + 4, INK, ">");
   }
-  box(p, 35, 450, 310, 1, PANEL);
-  label(p, small, 40, 458, PEACH,
+  box(p, 11, FOOT, 310, 1, PANEL);
+  label(p, small, 16, FOOT + 6, PEACH,
         (s >> 16) ? (preview ? "Test uniquement" : "Commande envoyee")
                   : (t == 1   ? "L / R    Page      Une arme par slot"
                      : t == 2 ? "L / R    Page      Zone degagee"
                               : "Gauche / droite    Changer de rubrique"));
-  label(p, small, 40, 481, DIM, "X   Valider       O   Fermer       L + Haut   Menu");
+  label(p, small, 16, FOOT + 27, DIM, "X   Valider       O   Fermer       L + Haut   Menu");
 }

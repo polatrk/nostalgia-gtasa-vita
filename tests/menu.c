@@ -8,6 +8,12 @@ int main(void) {
   menu_input(0x410);
   menu_input(0);
   assert(menu_active());
+  menu_input(0x200);
+  menu_input(0);
+  assert(row == 6);
+  menu_input(0x100);
+  menu_input(0);
+  assert(row == 0);
   for (int i = 0; i < N; i++) {
     for (int j = 0; j < tabs[i].count; j++) {
       menu_draw(p);
@@ -23,6 +29,10 @@ int main(void) {
     menu_input(32);
     menu_input(0);
   }
+  // All draws share a zeroed frame so even a single stray pixel is visible.
+  for (int y = 0; y < SCREEN_H; y++)
+    for (int x = 0; x < SCREEN_W; x++)
+      assert((p[y * SCREEN_W + x] != 0) == (x >= 612 && x < 944 && y >= 164 && y < 496));
   menu_input(0x2000);
   menu_input(0);
   assert(!menu_active());
