@@ -19,10 +19,15 @@ int main(void) {
       menu_draw(p);
       menu_input(0x4000);
       menu_input(0x4000);
-      assert(!strcmp(menu_command(), tabs[i].items[j].code));
+      assert(menu_command() == &tabs[i].items[j]);
       assert(!menu_command());
+      for (int poll = 0; poll < 100; poll++)
+        menu_input(0);
+      assert(notice);
+      menu_draw(p);
       menu_input(0);
       menu_input(64);
+      assert(!notice);
       menu_input(0);
       count++;
     }
