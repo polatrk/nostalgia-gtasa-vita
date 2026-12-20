@@ -1,0 +1,11 @@
+// ARMv7 exports for the supported Android 2.00 build, loaded by gtasa_vita 2.1.
+#define SYM_ZN6CCheat25TogglePlayerInvincibilityEv (0x98000000u+0x002fd4d5u)
+#define SYM_ZN6CCheat12WeaponCheat1Ev (0x98000000u+0x002fce55u)
+#define SYM_ZN10CPlayerPed22bDebugPlayerInvincibleE (0x98000000u+0x009f0b14u)
+#define SYM_ZN6CCheat12WeaponCheat4Ev (0x98000000u+0x002fd3f1u)
+#define SYM_ZN4CPed17GiveDelayedWeaponE11eWeaponTypej (0x98000000u+0x004a5027u)
+#define SYM_Z13FindPlayerPedi (0x98000000u+0x0040b289u)
+#define SYM_ZN6CCheat16AddToCheatStringEc (0x98000000u+0x002feaf1u)
+#define SYM_ZN6CCheat12WeaponCheat3Ev (0x98000000u+0x002fd25du)
+#define SYM_ZN6CCheat12WeaponCheat2Ev (0x98000000u+0x002fd06du)
+#define SYM_ZN6CCheat12VehicleCheatEi (0x98000000u+0x002ff059u)
